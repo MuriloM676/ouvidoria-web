@@ -2,7 +2,8 @@
 // learn more about it in the docs: https://pris.ly/d/prisma-schema
 
 generator client {
-  provider = "prisma-client-js"
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "linux-musl-openssl-3.0.x"]
 }
 
 datasource db {
@@ -54,7 +55,7 @@ model Historico {
 model Setor {
   id       String    @id @default(uuid())
   nome     String
-  email    String
+  email    String    @unique
   usuarios Usuario[]
   chamados Chamado[]
 }

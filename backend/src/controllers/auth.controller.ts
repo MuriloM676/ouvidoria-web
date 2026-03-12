@@ -35,7 +35,7 @@ export async function login(req: Request, res: Response): Promise<void> {
       setorId: usuario.setorId,
     },
     process.env.JWT_SECRET!,
-    { expiresIn: process.env.JWT_EXPIRES_IN || '8h' }
+    { expiresIn: (process.env.JWT_EXPIRES_IN || '8h') as jwt.SignOptions['expiresIn'] }
   );
 
   res.json({

@@ -340,11 +340,13 @@ export async function obterMetricasDashboard(role: string, setorId: string | nul
       by: ['status'],
       where,
       _count: { id: true },
+      orderBy: { _count: { id: 'desc' } },
     }),
     prisma.chamado.groupBy({
       by: ['categoria'],
       where,
       _count: { id: true },
+      orderBy: { _count: { id: 'desc' } },
     }),
     prisma.chamado.count({
       where: {
@@ -358,8 +360,8 @@ export async function obterMetricasDashboard(role: string, setorId: string | nul
 
   return {
     total,
-    porStatus: porStatus.map((s) => ({ status: s.status, total: s._count.id })),
-    porCategoria: porCategoria.map((c) => ({ categoria: c.categoria, total: c._count.id })),
+    porStatus: porStatus.map((s) => ({ status: s.status, total: (s._count as { id: number }).id })),
+    porCategoria: porCategoria.map((c) => ({ categoria: c.categoria, total: (c._count as { id: number }).id })),
     vencendoSLA,
   };
 }

@@ -1,6 +1,12 @@
 import { Queue, Worker, Job } from 'bullmq';
-import { redis } from '../lib/redis';
 import { enviarEmailConfirmacao, enviarEmailAtualizacaoStatus } from '../services/email.service';
+
+const redisConnection = {
+  host: process.env.REDIS_HOST || 'localhost',
+  port: Number(process.env.REDIS_PORT) || 6379,
+  password: process.env.REDIS_PASSWORD || undefined,
+  maxRetriesPerRequest: null as null,
+};
 
 export type TipoNotificacao = 'CONFIRMACAO' | 'ATUALIZACAO_STATUS';
 
@@ -19,7 +25,7 @@ export interface NotificacaoJobData {
 const FILA_NOME = 'notificacoes';
 
 export const notificacaoQueue = new Queue<NotificacaoJobData>(FILA_NOME, {
-  connection: redis,
+  connection: redisConnection,
   defaultJobOptions: {
     attempts: 3,
     backoff: { type: 'exponential', delay: 2000 },
@@ -29,7 +35,7 @@ export const notificacaoQueue = new Queue<NotificacaoJobData>(FILA_NOME, {
 });
 
 export async function adicionarFilaNotificacao(data: NotificacaoJobData): Promise<void> {
-  await notificacaoQueue.add(`${data.tipo}-${data.chamadoId}`, data);
+  await notificacaoQueue.add(`${data.tipo}-${data.chamadoId}` as string, data);
 }
 
 let worker: Worker | null = null;
@@ -60,7 +66,7 @@ export function iniciarWorkerNotificacao(): void {
 
       console.log(`[Notificacao] Email enviado para ${data.emailDestino} — ${data.tipo}`);
     },
-    { connection: redis }
+    { connection: redisConnection }
   );
 
   worker.on('completed', (job) => {
