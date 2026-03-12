@@ -1,0 +1,101 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Cidadao {
+  id        String    @id @default(uuid())
+  nome      String
+  cpf       String    @unique
+  email     String
+  telefone  String?
+  chamados  Chamado[]
+  createdAt DateTime  @default(now())
+}
+
+model Chamado {
+  id           String      @id @default(uuid())
+  protocolo    String      @unique
+  cidadaoId    String
+  cidadao      Cidadao     @relation(fields: [cidadaoId], references: [id])
+  categoria    String
+  subcategoria String?
+  descricao    String
+  endereco     String?
+  status       Status      @default(ABERTO)
+  setorId      String?
+  setor        Setor?      @relation(fields: [setorId], references: [id])
+  anexos       Anexo[]
+  historico    Historico[]
+  prazo        DateTime
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+}
+
+model Historico {
+  id        String   @id @default(uuid())
+  chamadoId String
+  chamado   Chamado  @relation(fields: [chamadoId], references: [id])
+  status    Status
+  descricao String
+  publica   Boolean  @default(true)
+  autorId   String?
+  autor     Usuario? @relation(fields: [autorId], references: [id])
+  createdAt DateTime @default(now())
+}
+
+model Setor {
+  id       String    @id @default(uuid())
+  nome     String
+  email    String
+  usuarios Usuario[]
+  chamados Chamado[]
+}
+
+model Usuario {
+  id         String      @id @default(uuid())
+  nome       String
+  email      String      @unique
+  senha      String
+  role       Role        @default(SERVIDOR)
+  setorId    String?
+  setor      Setor?      @relation(fields: [setorId], references: [id])
+  historicos Historico[]
+  createdAt  DateTime    @default(now())
+}
+
+model Anexo {
+  id        String  @id @default(uuid())
+  chamadoId String
+  chamado   Chamado @relation(fields: [chamadoId], references: [id])
+  url       String
+  nome      String
+  tamanho   Int
+}
+
+model ConfiguracaoSLA {
+  id         String @id @default(uuid())
+  categoria  String @unique
+  prazoDias  Int    @default(30)
+}
+
+enum Status {
+  ABERTO
+  EM_ANALISE
+  ENCAMINHADO
+  EM_ATENDIMENTO
+  RESOLVIDO
+  INDEFERIDO
+}
+
+enum Role {
+  ADMIN
+  SERVIDOR
+}
